@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - Skills & Projects</title>
+    <style>
+        :root { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial; 
+            color-scheme: light dark; 
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 24px; background: #f7f7fb; color: #111; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 16px; }
+        h1 { font-size: 20px; margin: 0; }
+        .back-link { color: #2f6feb; text-decoration: none; transition: color 0.2s ease; }
+        .back-link:hover { color: #1e50c3; text-decoration: underline; }
+        
+        .card { background: #fff; border: 1px solid #e9eaf2; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.06); overflow: hidden; margin-bottom: 16px; }
+        .card .content { padding: 16px; }
+        
+        .employee-header { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: start; margin-bottom: 24px; }
+        .avatar-large { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; background: #f3f4f6; }
+        .avatar-placeholder-large { 
+            width: 80px; height: 80px; border-radius: 12px; background: #e5e7eb; 
+            color: #374151; display: flex; align-items: center; justify-content: center; 
+            font-weight: 600; font-size: 24px; 
+        }
+        .employee-info h2 { margin: 0 0 4px 0; font-size: 18px; }
+        .employee-info .meta { color: #6b7280; font-size: 14px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .stat-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+        .stat-card .label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+        .stat-card .value { font-size: 24px; font-weight: 600; color: #111; }
+        
+        .section-title { font-size: 16px; font-weight: 600; margin: 0 0 12px 0; }
+        
+        .skills-grid { display: grid; gap: 12px; }
+        .skill-row { display: grid; grid-template-columns: 1fr 120px 100px 80px; gap: 12px; align-items: center; padding: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; }
+        .skill-row input[type="text"] { padding: 8px 10px; border: 1px solid #dcdde4; border-radius: 6px; background: #fff; color: #111; }
+        .skill-row select { padding: 8px 10px; border: 1px solid #dcdde4; border-radius: 6px; background: #fff; color: #111; }
+        .skill-row .category { font-size: 12px; color: #6b7280; }
+        .skill-row button { padding: 6px 12px; border: 1px solid #e55353; background: #fff; color: #e55353; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .skill-row button:hover { background: #e55353; color: #fff; }
+        
+        .add-skill-btn { padding: 10px 14px; border: 1px solid #2f6feb; background: #2f6feb; color: #fff; border-radius: 8px; cursor: pointer; margin-top: 8px; }
+        .add-skill-btn:hover { background: #1e50c3; }
+        
+        .projects-list { display: grid; gap: 12px; }
+        .project-card { padding: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; }
+        .project-card .project-name { font-weight: 600; margin-bottom: 4px; }
+        .project-card .project-meta { font-size: 12px; color: #6b7280; display: flex; gap: 16px; flex-wrap: wrap; }
+        .project-card .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+        .badge.in-progress { background: #dbeafe; color: #1e40af; }
+        .badge.completed { background: #dcfce7; color: #166534; }
+        .badge.not-started { background: #f3f4f6; color: #374151; }
+        
+        button.primary { padding: 10px 14px; border: 1px solid #2f6feb; background: #2f6feb; color: #fff; border-radius: 8px; cursor: pointer; }
+        button.primary:hover { background: #1e50c3; }
+        button.secondary { padding: 10px 14px; border: 1px solid #2f6feb; background: #fff; color: #2f6feb; border-radius: 8px; cursor: pointer; }
+        button.secondary:hover { background: #f0f4ff; }
+        
+        .danger-btn {
+  padding: 10px 14px;
+  border: 1px solid #e55353;
+  background: #e55353;
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.danger-btn:hover {
+  background: #c93030;
+}
+
+/* Delete confirmation modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  visibility: hidden; opacity: 0; transition: opacity 0.25s ease;
+}
+.modal-overlay.active {
+  visibility: visible; opacity: 1;
+}
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  padding: 24px;
+  width: 360px;
+  text-align: center;
+}
+.modal h3 { margin: 0 0 8px; font-size: 18px; }
+.modal p { color: #555; margin-bottom: 20px; font-size: 14px; }
+.modal .buttons { display: flex; justify-content: center; gap: 8px; }
+
+        
+        .action-buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+        
+        .empty-state { text-align: center; padding: 24px; color: #6b7280; }
+        
+        select { color: #111; }
+        input[type="text"] { color: #111; }
+    </style>
+</head>
+<body>
+    <header>
+    <a href="./manager-portal.html" class="back-link">← Back to Employees</a>
+    <h1>Employee Dashboard</h1>
+    <div class="header-actions">
+        <button type="button" class="danger-btn" id="deleteBtn">Delete Employee</button>
+        <button type="button" class="secondary" id="editProfileBtn">Edit Profile</button>
+    </div>
+</header>
+
+
+        <!-- Employee Overview Card -->
+        <section class="card">
+            <div class="content">
+                <div class="employee-header">
+                    <div id="employeeAvatar"></div>
+                    <div class="employee-info">
+                        <h2 id="employeeName">Loading...</h2>
+                        <div id="employeeID" style="color:#6b7280; font-size:14px; margin-top:4px;"></div>
+                        <div class="meta">
+                            <div id="employeeTitle"></div>
+                            <div id="employeeDepartment"></div>
+                            <div id="employeeEmail"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="label">Total Skills</div>
+                        <div class="value" id="totalSkills">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Active Projects</div>
+                        <div class="value" id="activeProjects">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Avg Proficiency</div>
+                        <div class="value" id="avgProficiency">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Total Project Time</div>
+                        <div class="value" id="projectTime">0d</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+<!-- Resume Upload Card -->
+    <section class="card">
+        <div class="content">
+            <h3 class="section-title">📄 Resume Upload</h3>
+            <p style="color: #6b7280; font-size: 14px; margin-bottom: 12px;">
+                Upload a resume to automatically extract and add skills with AI-powered proficiency assessment
+            </p>
+            
+            <div class="file-upload-area" id="resumeUploadArea" style="border: 2px dashed #dcdde4; border-radius: 8px; padding: 24px; text-align: center; background: #f9fafb; cursor: pointer; transition: all 0.2s ease;">
+                <input type="file" id="resumeFile" accept=".pdf" style="display: none;">
+                <div style="font-size: 40px; margin-bottom: 8px;">📄</div>
+                <div style="font-weight: 500; margin-bottom: 4px;">Click to upload resume</div>
+                <div style="font-size: 12px; color: #9ca3af;">PDF format, up to 10MB</div>
+                <div id="resumeFileName" style="margin-top: 8px; font-size: 12px; color: #6b7280;"></div>
+            </div>
+            
+            <button id="processResumeBtn" class="primary" style="margin-top: 12px; display: none;">
+                ✨ Extract Skills from Resume
+            </button>
+            
+            <div id="resumeStatus" style="margin-top: 12px; padding: 12px; border-radius: 8px; display: none;"></div>
+        </div>
+    </section>
+
+    <!-- Skills Management Card -->
+    <section class="card">
+        <div class="content">
+
+        
+        <!-- Skills Management Card -->
+        <section class="card">
+            <div class="content">
+                <h3 class="section-title">Employee Skills</h3>
+                <div id="skillsList" class="skills-grid"></div>
+                <button id="addSkillBtn" class="add-skill-btn">+ Add New Skill</button>
+            </div>
+        </section>
+
+        <!-- Current Projects Card -->
+        <section class="card">
+            <div class="content">
+                <h3 class="section-title">Current Projects</h3>
+                <div id="projectsList" class="projects-list">
+                    <div class="empty-state">No projects assigned yet.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="secondary" onclick="window.location.href='./manager-portal.html'">Cancel</button>
+            <button class="primary" id="saveBtn">Save Changes</button>
+        </div>
+    </div>
+
+<!-- Dependencies -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- Custom Script -->
+<script src="employee-dashboard.js"></script>
+<datalist id="skills-list"></datalist>
+
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal-overlay">
+  <div class="modal">
+    <h3>Delete Employee?</h3>
+    <p>This action cannot be undone. Are you sure you want to delete this employee?</p>
+    <div class="buttons">
+      <button id="confirmDelete" class="danger-btn">Yes, Delete</button>
+      <button id="cancelDelete" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>

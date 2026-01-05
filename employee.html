@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Details</title>
+    <style>
+      :root {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #f7f7fb;
+        color: #111;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e9eaf2;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+        overflow: hidden;
+      }
+      .card .content {
+        padding: 16px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      label {
+        font-size: 12px;
+        color: #374151;
+      }
+      input,
+      select {
+        padding: 10px 12px;
+        border: 1px solid #dcdde4;
+        border-radius: 8px;
+        background: #fff;
+        color: #111;
+      }
+      input::placeholder {
+        color: #9ca3af;
+      }
+      .form-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+        padding-top: 16px;
+      }
+      .right {
+        display: flex;
+        gap: 8px;
+      }
+      button {
+        padding: 10px 14px;
+        border: 1px solid #2f6feb;
+        background: #2f6feb;
+        color: #fff;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+      }
+      button.secondary {
+        background: #fff;
+        color: #2f6feb;
+      }
+      button:hover {
+        background: #1e50c3;
+        border-color: #1e50c3;
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+      button.secondary:hover {
+        background: #f0f4ff;
+      }
+      .photoPreview {
+        width: 120px;
+        height: 120px;
+        border-radius: 12px;
+        object-fit: cover;
+        background: #f3f4f6;
+        margin-top: 8px;
+      }
+      .form-row.photo-row {
+        grid-column: span 2;
+      }
+      header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .back-link {
+        justify-self: start;
+        color: #2f6feb;
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      .back-link:hover {
+        color: #1e50c3;
+        text-decoration: underline;
+      }
+      .pageTitle {
+        margin: 0;
+        font-size: 20px;
+        text-align: center;
+        justify-self: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <a href="./manager-portal.html" class="back-link"
+          >← Back to Employees</a
+        >
+        <h1 class="pageTitle">Employee Details</h1>
+        <span></span>
+      </header>
+
+      <section class="card">
+        <div class="content">
+          <form id="employeeForm" novalidate>
+            <input type="hidden" id="employeeId" />
+
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="firstname">First Name</label>
+                <input
+                  id="firstname"
+                  name="firstname"
+                  type="text"
+                  required
+                  placeholder="John"
+                />
+              </div>
+              <div class="form-row">
+                <label for="lastname">Last Name</label>
+                <input
+                  id="lastname"
+                  name="lastname"
+                  type="text"
+                  required
+                  placeholder="Doe"
+                />
+              </div>
+              <div class="form-row">
+                <label for="title">Job Title</label>
+                <input
+                  id="title"
+                  name="title"
+                  type="text"
+                  placeholder="e.g. Software Engineer"
+                />
+              </div>
+              <div class="form-row">
+                <label for="department">Department</label>
+                <select id="department" name="department" required>
+                  <option value="">Select Department</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="email">Email</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="xxx@example.com"
+                  required
+                />
+              </div>
+              <div class="form-row">
+                <label for="phone">Phone</label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="(xxx) xxx-xxxx"
+                />
+              </div>
+              <div class="form-row photo-row">
+                <label for="photo">Photo</label>
+                <input id="photo" name="photo" type="file" accept="image/*" />
+                <input id="photoData" name="photoData" type="hidden" />
+                <img
+                  id="photoPreview"
+                  alt="Preview"
+                  class="photoPreview"
+                  src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="secondary" id="editBtn">Edit</button>
+              <div class="right">
+                <button id="saveBtn" type="submit">Save</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+    
+    <script src="employee.js"></script>
+
+  </body>
+</html>
